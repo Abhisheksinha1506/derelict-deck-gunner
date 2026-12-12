@@ -1,0 +1,78 @@
+'use strict';
+// design notes gives: weapon types BULLET/SHELL/MISSILE/MINE/ENERGY, bonus items
+// HEALTH/BULLETAMMO/MISSILEAMMO/ENERGYAMMO/MINEAMMO/BODYARMOR/WEAPON,
+// enemy sprite sets with fire/pain/die/gore frames, grid-based wall
+// tags, missions w/ sides+objectives, icon-bar HUD stats.
+const DATA = {
+  tile: 32,
+  player: { speed: 140, hp: 100, armor: 0, radius: 10, fireCd: 0.22 },
+  weapons: {
+    bullet:  { name: 'Pulse Gun',   type: 'BULLET',  dmg: 8,  cd: 0.20, ammo: 'bullet',  spread: 0,   auto: true,  color: '#7e57c2' },
+    shell:   { name: 'Scattergun',  type: 'SHELL',   dmg: 6,  cd: 0.55, ammo: 'shell',   pellets: 6, spread: 0.4, auto: false, color: '#ff7043' },
+    missile: { name: 'Seeker',      type: 'MISSILE', dmg: 30, cd: 0.9,  ammo: 'missile', homing: true, color: '#4fc3f7' },
+    mine:    { name: 'Plasma Mine', type: 'MINE',    dmg: 45, cd: 1.2,  ammo: 'mine',    place: true,  color: '#ffd54f' },
+    energy:  { name: 'Arc Whip',    type: 'ENERGY',  dmg: 16, cd: 0.4,  ammo: 'energy',  pierce: true, color: '#69f0ae' },
+  },
+  weaponOrder: ['bullet', 'shell', 'missile', 'mine', 'energy'],
+  ammoMax: { bullet: 200, shell: 40, missile: 12, mine: 8, energy: 100 },
+  ammoStart: { bullet: 120, shell: 20, missile: 6, mine: 4, energy: 60 },
+  pickups: {
+    health:  { name: 'Medkit',    color: '#ef5350', kind: 'health', amt: 30 },
+    armor:   { name: 'BodyArmor', color: '#90caf9', kind: 'armor',  amt: 50 },
+    bullet:  { name: 'Bullets',   color: '#ce93d8', kind: 'ammo',   w: 'bullet',  amt: 40 },
+    shell:   { name: 'Shells',    color: '#ffab91', kind: 'ammo',   w: 'shell',   amt: 8 },
+    missile: { name: 'Missiles',  color: '#4fc3f7', kind: 'ammo',   w: 'missile', amt: 3 },
+    mine:    { name: 'Mines',     color: '#ffd54f', kind: 'ammo',   w: 'mine',    amt: 2 },
+    energy:  { name: 'Cells',     color: '#69f0ae', kind: 'ammo',   w: 'energy',  amt: 30 },
+    weapon:  { name: 'Weapon!',   color: '#fff176', kind: 'weapon' },
+  },
+  enemies: {
+    drone:  { name: 'Drone',   hp: 25, speed: 60, dmg: 8,  r: 9,  score: 100, color: '#ef5350', ranged: true },
+    brute:  { name: 'Brute',   hp: 80, speed: 35, dmg: 18, r: 15, score: 300, color: '#ff7043', melee: true },
+    boss:   { name: 'Warlord', hp: 400,speed: 45, dmg: 25, r: 24, score: 2000,color: '#b71c1c', boss: true, ranged: true },
+  },
+  missions: [
+    { name: 'SECTOR 1 — DERELICT BELT', map: [
+      '################',
+      '#P.....#.......#',
+      '#.####.#.#####.#',
+      '#.#  #.#.#   #.#',
+      '#.#  #.#.# # #.#',
+      '#.####.#.# # #.#',
+      '#......#.# # #.#',
+      '####.###.# # #.#',
+      '#  #.....#.# #.#',
+      '#  #######.#.#.#',
+      '#..........#...#',
+      '################',
+    ], spawns: [['drone',4],['brute',2]], need: 'eliminate' },
+    { name: 'SECTOR 2 — HIVE APPROACH', map: [
+      '#################',
+      '#P....#.........#',
+      '#.###.#.#######.#',
+      '#.#...#.#     #.#',
+      '#.#.###.# ### #.#',
+      '#.#.....#.#   #.#',
+      '#.#####.#.# ###.#',
+      '#.#   #.#.#.....#',
+      '#.# #.#.#.#####.#',
+      '#...#...#.......#',
+      '#################',
+    ], spawns: [['drone',6],['brute',4]], need: 'eliminate' },
+    { name: 'SECTOR 3 — WARLORD CORE', map: [
+      '#################',
+      '#P......#.......#',
+      '#.#####.#.#####.#',
+      '#.#   #.#.#   #.#',
+      '#.# #.#.#.# # #.#',
+      '#.# #.#.#.# # #.#',
+      '#...#...#.#...#.#',
+      '###.#####.#####.#',
+      '#.......#.......#',
+      '#.#####.#.#####.#',
+      '#...............#',
+      '#################',
+    ], spawns: [['boss',1],['drone',5]], need: 'eliminate' },
+  ],
+};
+if (typeof module !== 'undefined') module.exports = DATA;
