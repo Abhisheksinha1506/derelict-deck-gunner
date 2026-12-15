@@ -6,10 +6,10 @@
 const RENDER = (() => {
   const VW = 960, VH = 640;
   const FX = (typeof window !== 'undefined' ? window.FX : require('./fx.js'));
-  let T = 0;
+  let CLOCK = 0; // seconds of animation; T inside draw() is the tile size
 
   function draw(ctx, s) {
-    T += 1 / 60;
+    CLOCK += 1 / 60;
     ctx.fillStyle = '#05070d'; ctx.fillRect(0, 0, VW, VH);
     if (s.phase === 'title') return drawTitle(ctx, s);
     if (s.phase === 'win' || s.phase === 'over' || s.phase === 'missionclear') return drawEnd(ctx, s);
@@ -62,7 +62,7 @@ const RENDER = (() => {
     for (const pk of s.pickups) {
       const blink = pk.t < 3 && ((pk.t * 6) | 0) % 2 === 0; if (blink) continue;
       const X = ox + pk.x, Y = oy + pk.y;
-      const pulse = 1 + Math.sin(T * 5 + pk.x) * 0.12;
+      const pulse = 1 + Math.sin(CLOCK * 5 + pk.x) * 0.12;
       FX.glow(ctx, X, Y, 18, pk.color, 0.55);
       ctx.save(); ctx.translate(X, Y); ctx.scale(pulse, pulse);
       // orb
@@ -114,7 +114,7 @@ const RENDER = (() => {
       ctx.save(); ctx.translate(X, Y);
       if (e.type === 'drone') {
         // hovering drone: rotors + eye
-        const bob = Math.sin(T * 6 + e.x) * 2;
+        const bob = Math.sin(CLOCK * 6 + e.x) * 2;
         ctx.translate(0, bob);
         const dg = ctx.createRadialGradient(-2, -2, 1, 0, 0, e.r * 1.1);
         dg.addColorStop(0, flash ? '#fff' : '#ff8a80'); dg.addColorStop(1, flash ? '#fff' : '#7a1f16');
@@ -133,7 +133,7 @@ const RENDER = (() => {
         ctx.beginPath(); ctx.arc(Math.cos(a) * e.r * 0.5, Math.sin(a) * e.r * 0.5, 1.8, 0, 7); ctx.fill();
       } else if (e.type === 'brute' || e.melee) {
         // brute: bulky mech with fists
-        const step = Math.sin(T * 8 + e.x) * 3;
+        const step = Math.sin(CLOCK * 8 + e.x) * 3;
         ctx.fillStyle = flash ? '#fff' : '#4a3524';
         // legs
         ctx.fillRect(-e.r * 0.5, e.r * 0.1 + step * 0.3, e.r * 0.35, e.r * 0.7);
@@ -163,7 +163,7 @@ const RENDER = (() => {
         }
       } else {
         // warlord boss: armored skull-mech
-        const pulse = 1 + Math.sin(T * 3) * 0.05;
+        const pulse = 1 + Math.sin(CLOCK * 3) * 0.05;
         ctx.scale(pulse, pulse);
         // cape
         ctx.fillStyle = '#3a0d0d';
@@ -242,7 +242,7 @@ const RENDER = (() => {
       ctx.save(); ctx.translate(X, Y);
       const fa = Math.atan2(p.face.y, p.face.x);
       // legs (walk cycle hint)
-      const wk = p.moving ? Math.sin(T * 12) * 3 : 0;
+      const wk = p.moving ? Math.sin(CLOCK * 12) * 3 : 0;
       ctx.fillStyle = '#26313f';
       ctx.fillRect(-6 + wk, 6, 5, 6); ctx.fillRect(1 - wk, 6, 5, 6);
       // torso armor
@@ -321,7 +321,7 @@ const RENDER = (() => {
     ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
     // stars
     for (let i = 0; i < 100; i++) {
-      const tw = 0.3 + 0.7 * Math.abs(Math.sin(T * 1.2 + i * 0.7));
+      const tw = 0.3 + 0.7 * Math.abs(Math.sin(CLOCK * 1.2 + i * 0.7));
       ctx.globalAlpha = tw * 0.9;
       ctx.fillStyle = i % 7 === 0 ? '#b39ddb' : '#c8d4e8';
       ctx.fillRect((i * 149) % VW, (i * 71) % VH, i % 5 === 0 ? 2 : 1, i % 5 === 0 ? 2 : 1);
