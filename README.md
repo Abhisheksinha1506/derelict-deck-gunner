@@ -8,8 +8,29 @@ Top-down sci-fi shooter: five weapons, scarce ammo and alien-filled wrecks acros
 
 **Play it:** https://derelict-deck-gunner.vercel.app
 
-
 ![derelict-deck-gunner Architecture](docs/architecture.svg)
+
+<details>
+<summary>Technical Architecture &amp; Audit Flowchart (Mermaid)</summary>
+
+```mermaid
+flowchart TB
+    subgraph Entry["1. Entry & Interface (JavaScript/HTML)"]
+        UI["render.js, sim.js"]
+    end
+    subgraph Core["2. Audited Code Modules"]
+        Logic["stageOf, wall, paintDeck, deck"]
+    end
+    subgraph Data["3. State, Assets & Integrations"]
+        Store["Stripe"]
+        Audit["[AUDIT] No CI/CD workflow (.github/workflows)"]
+    end
+    UI -->|"Invokes / Events"| Logic
+    Logic -->|"Reads / Writes"| Store
+    Logic -.->|"Audit Finding"| Audit
+```
+
+</details>
 
 ## What the source told us
 `design notes` enumerates exactly five weapon types: `BULLET`, `SHELL`, `MISSILE`, `MINE`, and `ENERGY`. Seven bonus items exist: `BON_HEALTH`, `BON_BULLETAMMO`, `BON_MISSILEAMMO`, `BON_ENERGYAMMO`, `BON_MINEAMMO`, `BON_BODYARMOR`, and `BON_WEAPON`. `NAMES.H` maps sprite pic IDs — enemies carry separate fire/pain/die/gore animation sets (`ENEMY1PIC=3883`, `ENEMY2PIC=1786`). Wall lo-tags are grid-based door/stairs/crusher tags.
