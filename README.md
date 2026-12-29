@@ -8,6 +8,9 @@ Top-down sci-fi shooter: five weapons, scarce ammo and alien-filled wrecks acros
 
 **Play it:** https://derelict-deck-gunner.vercel.app
 
+
+![derelict-deck-gunner Architecture](docs/architecture.svg)
+
 ## What the source told us
 `design notes` enumerates exactly five weapon types: `BULLET`, `SHELL`, `MISSILE`, `MINE`, and `ENERGY`. Seven bonus items exist: `BON_HEALTH`, `BON_BULLETAMMO`, `BON_MISSILEAMMO`, `BON_ENERGYAMMO`, `BON_MINEAMMO`, `BON_BODYARMOR`, and `BON_WEAPON`. `NAMES.H` maps sprite pic IDs — enemies carry separate fire/pain/die/gore animation sets (`ENEMY1PIC=3883`, `ENEMY2PIC=1786`). Wall lo-tags are grid-based door/stairs/crusher tags.
 
